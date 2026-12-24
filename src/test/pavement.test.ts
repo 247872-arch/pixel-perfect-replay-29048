@@ -87,7 +87,7 @@ describe("project model", () => {
   });
 
   it("designs the example so the provided SN meets the required SN", () => {
-    const r = computeAll(exampleProject());
+    const r = computeAll({ ...exampleProject(), solveFor: "d3" });
     expect(r.requiredSn).not.toBeNull();
     expect(r.adequate).toBe(true);
     expect(r.solved?.layer).toBe("d3");
@@ -95,7 +95,7 @@ describe("project model", () => {
   });
 
   it("explains a negative required thickness and a failed manual check", () => {
-    const thick = computeAll({ ...exampleProject(), d1: "20", d2: "20" });
+    const thick = computeAll({ ...exampleProject(), solveFor: "d3", d1: "20", d2: "20" });
     expect(thick.issues.some((i) => i.code === "negative")).toBe(true);
     const thin = computeAll({ ...exampleProject(), solveFor: "none", d1: "2", d2: "4", d3: "4" });
     expect(thin.adequate).toBe(false);
@@ -106,5 +106,51 @@ describe("project model", () => {
     const r = computeAll({ ...exampleProject(), p0: "2.5", pt: "2.5" });
     expect(r.errors.some((e) => e.code === "pt_lt_p0")).toBe(true);
     expect(r.requiredSn).toBeNull();
+  });
+});
+
+describe("layered analysis (all three thicknesses)", () => {
+  it("sizes each layer so the structure above every layer carries its required SN", () => {
+    const data = {
+      ...emptyProject(),
+      w18: "5000000",
+      p0: "4.2",
+      pt: "2.5",
+      reliability: "95",
+      so: "0.45",
+      mr: "7500",
+      a1: "0.44",
+      a2: "0.14",
+      a3: "0.11",
+      m2: "1.0",
+      m3: "1.0",
+      ebs: "30000",
+      esb: "15000",
+      solveFor: "layered" as const,
+      rounding: "0.5",
+    };
+    const r = computeAll(data);
+    expect(r.layerErrors).toEqual([]);
+    const l = r.layered;
+    expect(l).not.toBeNull();
+    if (!l || !r.snParams) return;
+    // Each SN satisfies the design equation with that layer's modulus.
+    expect(logW18ForSn(l.sn1, { ...r.snParams, mr: 30000 })).toBeCloseTo(Math.log10(5e6), 5);
+    expect(logW18ForSn(l.sn2, { ...r.snParams, mr: 15000 })).toBeCloseTo(Math.log10(5e6), 5);
+    expect(l.sn1).toBeLessThan(l.sn2);
+    expect(l.sn2).toBeLessThan(l.sn3);
+    // D1* >= SN1/a1, rounded up to 0.5 in.
+    expect(l.d1.final).toBe(roundUpTo(l.sn1 / 0.44, 0.5));
+    expect(0.44 * l.d1.final).toBeGreaterThanOrEqual(l.sn1);
+    expect(0.44 * l.d1.final + 0.14 * l.d2.final).toBeGreaterThanOrEqual(l.sn2 - 1e-9);
+    expect(r.providedSn).toBeGreaterThanOrEqual(l.sn3 - 1e-9);
+    expect(r.adequate).toBe(true);
+    console.log("layered example", l.sn1.toFixed(3), l.sn2.toFixed(3), l.sn3.toFixed(3), r.d);
+  });
+
+  it("raises a layer to its minimum thickness and says so", () => {
+    const r = computeAll({ ...exampleProject(), solveFor: "layered", min2: "12" });
+    expect(r.d.d2).toBe(12);
+    expect(r.issues.some((i) => i.code === "raised_to_min" && i.layer === "d2")).toBe(true);
   });
 });

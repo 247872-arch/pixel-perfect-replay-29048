@@ -40,12 +40,15 @@ export type ProjectData = {
   a3: string;
   m2: string;
   m3: string;
+  /** Resilient modulus of the base and subbase (psi), used by the layered analysis. */
+  ebs: string;
+  esb: string;
 
   /** Thicknesses in inches. */
   d1: string;
   d2: string;
   d3: string;
-  solveFor: "none" | LayerKey;
+  solveFor: "none" | "layered" | LayerKey;
   min1: string;
   max1: string;
   min2: string;
@@ -89,10 +92,12 @@ export function emptyProject(): ProjectData {
     a3: "",
     m2: "",
     m3: "",
+    ebs: "",
+    esb: "",
     d1: "",
     d2: "",
     d3: "",
-    solveFor: "d3",
+    solveFor: "layered",
     min1: "",
     max1: "",
     min2: "",
@@ -127,9 +132,11 @@ export function exampleProject(): ProjectData {
     a3: "0.11",
     m2: "1.0",
     m3: "1.0",
+    ebs: "30000",
+    esb: "15000",
     d1: "6",
     d2: "8",
-    solveFor: "d3",
+    solveFor: "layered",
     min1: "3",
     min2: "6",
     min3: "6",
@@ -158,7 +165,7 @@ export function projectFromJson(value: unknown): ProjectData {
   if (merged.w18Source !== "traffic") merged.w18Source = "user";
   if (merged.zrMode !== "manual") merged.zrMode = "auto";
   if (merged.mrSource !== "cbr") merged.mrSource = "user";
-  if (!["none", "d1", "d2", "d3"].includes(merged.solveFor)) merged.solveFor = "d3";
+  if (!["none", "layered", "d1", "d2", "d3"].includes(merged.solveFor)) merged.solveFor = "layered";
   return merged;
 }
 
@@ -184,7 +191,10 @@ export type LayerIssue =
   | { code: "exceeds_max"; layer: LayerKey; max: number; value: number }
   | { code: "below_min"; layer: LayerKey; min: number; value: number }
   | { code: "above_max"; layer: LayerKey; max: number; value: number }
+  | { code: "layered_unsolvable" }
   | { code: "inadequate"; deficit: number; extra: Record<LayerKey, number> };
+
+export type PlacedLayer = { raw: number; rounded: number; final: number };
 
 export type Results = {
   errors: FieldError[];
@@ -205,6 +215,15 @@ export type Results = {
   /** Final thicknesses in inches, including the calculated layer. */
   d: Record<LayerKey, number | null>;
   solved: { layer: LayerKey; raw: number; rounded: number; final: number } | null;
+  /** Layered analysis: SN required above the base (sn1), above the subbase (sn2) and above the subgrade (sn3). */
+  layered: {
+    sn1: number;
+    sn2: number;
+    sn3: number;
+    d1: PlacedLayer;
+    d2: PlacedLayer;
+    d3: PlacedLayer;
+  } | null;
   contributions: [number, number, number] | null;
   providedSn: number | null;
   adequate: boolean | null;
@@ -343,12 +362,17 @@ export function computeAll(data: ProjectData): Results {
   const entered = {} as Record<LayerKey, number | null>;
   for (const layer of LAYERS) {
     entered[layer] =
-      data.solveFor === layer ? null : need(data, layer, layerErrors, { nonNegative: true });
+      data.solveFor === layer || data.solveFor === "layered"
+        ? null
+        : need(data, layer, layerErrors, { nonNegative: true });
   }
+  const ebs = data.solveFor === "layered" ? need(data, "ebs", layerErrors, { positive: true }) : null;
+  const esb = data.solveFor === "layered" ? need(data, "esb", layerErrors, { positive: true }) : null;
 
   const d: Record<LayerKey, number | null> = { ...entered };
   const issues: LayerIssue[] = [];
   let solved: Results["solved"] = null;
+  let layered: Results["layered"] = null;
   let contributions: Results["contributions"] = null;
   let provided: number | null = null;
   let adequate: boolean | null = null;
@@ -359,7 +383,46 @@ export function computeAll(data: ProjectData): Results {
     const target = data.solveFor;
     const othersKnown = LAYERS.every((l) => l === target || entered[l] !== null);
 
-    if (target !== "none" && othersKnown && requiredSn !== null) {
+    if (target === "layered") {
+      if (snParams && w18 !== null && requiredSn !== null && ebs !== null && esb !== null) {
+        // SN needed above a layer = SN from the design equation with that layer's modulus as MR.
+        const above = (modulus: number): number | null => {
+          const s = solveSn(w18, { ...snParams, mr: modulus });
+          if (s.ok) return s.sn;
+          return s.reason === "below_range" ? 0 : null;
+        };
+        const sn1 = above(ebs);
+        const sn2 = above(esb);
+        if (sn1 === null || sn2 === null) {
+          issues.push({ code: "layered_unsolvable" });
+        } else {
+          const inc = num(data.rounding) ?? 0;
+          const place = (layer: LayerKey, raw: number): PlacedLayer => {
+            const rounded = roundUpTo(Math.max(raw, 0), inc);
+            let final = rounded;
+            if (final < mins[layer]) {
+              issues.push({ code: "raised_to_min", layer, min: mins[layer], needed: rounded });
+              final = mins[layer];
+            }
+            const mx = maxs[layer];
+            if (mx !== null && final > mx) {
+              issues.push({ code: "exceeds_max", layer, max: mx, value: final });
+            }
+            return { raw, rounded, final };
+          };
+          const p1 = place("d1", sn1 / c.a1);
+          const p2 = place("d2", (sn2 - c.a1 * p1.final) / (c.a2 * c.m2));
+          const p3 = place(
+            "d3",
+            (requiredSn - c.a1 * p1.final - c.a2 * c.m2 * p2.final) / (c.a3 * c.m3),
+          );
+          layered = { sn1, sn2, sn3: requiredSn, d1: p1, d2: p2, d3: p3 };
+          d.d1 = p1.final;
+          d.d2 = p2.final;
+          d.d3 = p3.final;
+        }
+      }
+    } else if (target !== "none" && othersKnown && requiredSn !== null) {
       const others = { d1: entered.d1 ?? 0, d2: entered.d2 ?? 0, d3: entered.d3 ?? 0 };
       const raw = requiredLayerThickness(target, requiredSn, c, others);
       const inc = num(data.rounding) ?? 0;
@@ -447,6 +510,7 @@ export function computeAll(data: ProjectData): Results {
     coefficientsReady,
     d,
     solved,
+    layered,
     contributions,
     providedSn: provided,
     adequate,
