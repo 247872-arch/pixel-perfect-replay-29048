@@ -1,6 +1,6 @@
 # Roadmap — PaveDesign AI
 
-- [ ] Calculation engine (AASHTO 1993 SN solver, layers, traffic ESALs) with tests
+- [x] Calculation engine (AASHTO 1993 SN solver, three-layer thickness design, traffic ESALs) with tests
 - [ ] App shell, Arabic/English (RTL), design system, logo
 - [ ] Dashboard, New Design, Layers, Traffic, Soil & Materials pages
 - [ ] Cross-section diagram and charts
