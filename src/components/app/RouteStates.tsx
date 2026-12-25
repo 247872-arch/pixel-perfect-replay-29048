@@ -29,7 +29,7 @@ export function ProjectNotFound() {
     <div className="panel mx-auto mt-10 max-w-md p-6 text-center">
       <p className="text-sm text-muted-foreground">{t("common.notFound")}</p>
       <Button asChild className="mt-4">
-        <Link to="/dashboard">{t("common.backToDashboard")}</Link>
+        <Link to="/">{t("common.backToDashboard")}</Link>
       </Button>
     </div>
   );
