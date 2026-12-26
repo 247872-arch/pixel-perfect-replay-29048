@@ -36,7 +36,7 @@ export function errorText(t: Translate, e: FieldError): string {
   return t(`err.${e.code}`);
 }
 
-function issueText(t: Translate, i: LayerIssue): string {
+export function issueText(t: Translate, i: LayerIssue): string {
   switch (i.code) {
     case "negative":
       return t("issue.negative", { layer: t(LAYER_NAME[i.layer]) });

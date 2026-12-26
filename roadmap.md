@@ -1,11 +1,12 @@
 # Roadmap — PaveDesign AI
 
-- [x] Calculation engine (AASHTO 1993 SN solver, three-layer thickness design, traffic ESALs) with tests
-- [ ] App shell, Arabic/English (RTL), design system, logo
-- [ ] Dashboard, New Design, Layers, Traffic, Soil & Materials pages
-- [ ] Cross-section diagram and charts
-- [ ] Accounts (email, Google, Lovable) and saved projects
-- [ ] AI Report Analyzer (PDF/DOCX/XLSX/TXT)
-- [ ] PDF report, Excel and CSV export
-- [ ] Browser check of the main flows
-- [ ] Publish (needs the user's go-ahead)
+Priority order set by the user (university submission):
+
+- [x] Calculation engine (AASHTO 1993 SN solver, three-layer thickness design) with tests
+- [x] Calculator input screen with validation
+- [x] Results, calculation steps and live cross-section
+- [x] Dashboard, Arabic/English with RTL
+- [x] PDF design report
+- [ ] Browser check with a real numerical example and the PDF download
+
+On hold until the user asks (do not spend credits on these): sign-in and saved projects, AI Report Analyzer, Excel/CSV export, traffic ESAL screen, charts, publishing.

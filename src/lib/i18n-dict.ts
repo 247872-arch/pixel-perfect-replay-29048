@@ -249,6 +249,34 @@ export const DICT = {
   "layer.subbase": ["Subbase course", "طبقة ما تحت الأساس"],
   "layer.subgrade": ["Subgrade", "التربة الطبيعية"],
   "section.total": ["Total pavement thickness", "السماكة الكلية للرصف"],
+  "nav.calculator": ["Calculator", "الحاسبة"],
+  "nav.results": ["Results", "النتائج"],
+  "home.subtitle": [
+    "Solve the required structural number with the AASHTO 1993 equation, size the asphalt, base and subbase layers, and download a design report.",
+    "احسب الرقم الإنشائي المطلوب بمعادلة AASHTO 1993، وحدّد سماكات طبقات الإسفلت والأساس وما تحت الأساس، ونزّل تقرير التصميم.",
+  ],
+  "home.calcBody": ["Enter the design inputs and layer coefficients.", "أدخل مدخلات التصميم ومعاملات الطبقات."],
+  "home.resultsBody": [
+    "Equations, calculation steps, layer thicknesses, cross-section and the PDF report.",
+    "المعادلات وخطوات الحساب وسماكات الطبقات والمقطع العرضي وتقرير PDF.",
+  ],
+  "home.current": ["Current design", "التصميم الحالي"],
+  "home.noDesign": [
+    "No design yet. Open the calculator and enter your inputs, or load the worked example there.",
+    "لا يوجد تصميم بعد. افتح الحاسبة وأدخل بياناتك، أو حمّل المثال المحلول من هناك.",
+  ],
+  "design.sec.coeff": ["Layer and drainage coefficients", "معاملات الطبقات والتصريف"],
+  "design.sec.limits": ["Minimum thicknesses", "السماكات الدنيا"],
+  "design.kept": ["Your inputs are kept in this browser.", "تُحفظ مدخلاتك في هذا المتصفح."],
+  "design.exampleLoaded": ["Worked example loaded", "تم تحميل المثال المحلول"],
+  "design.cleared": ["All inputs cleared", "تم مسح جميع المدخلات"],
+  "design.viewResults": ["View full results and report", "عرض النتائج الكاملة والتقرير"],
+  "res.steps": ["Thickness calculation steps", "خطوات حساب السماكات"],
+  "res.downloadPdf": ["Download PDF report", "تنزيل تقرير PDF"],
+  "res.pdfNeeds": ["Complete the design to download the report.", "أكمل التصميم لتنزيل التقرير."],
+  "res.pdfFailed": ["The report could not be created. Try again.", "تعذّر إنشاء التقرير. حاول مرة أخرى."],
+  "res.pdfNote": ["The PDF report is written in English.", "تقرير PDF مكتوب باللغة الإنجليزية."],
+  "res.editInputs": ["Edit inputs", "تعديل المدخلات"],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type DictKey = keyof typeof DICT;
