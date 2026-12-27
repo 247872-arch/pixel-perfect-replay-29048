@@ -30,7 +30,9 @@ async function pdfText(data: ArrayBuffer): Promise<{ text: string; parts: number
   const pdfjs = await import("pdfjs-dist");
   const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(data) }).promise;
+  const task = pdfjs.getDocument({ data: new Uint8Array(data) });
+  const doc = await task.promise;
+  const parts = doc.numPages;
   const pages: string[] = [];
   for (let n = 1; n <= doc.numPages; n += 1) {
     const page = await doc.getPage(n);
@@ -43,8 +45,8 @@ async function pdfText(data: ArrayBuffer): Promise<{ text: string; parts: number
     }
     pages.push(`[Page ${n}]\n${line.trim()}`);
   }
-  await doc.destroy();
-  return { text: pages.join("\n\n"), parts: doc.numPages };
+  await task.destroy();
+  return { text: pages.join("\n\n"), parts };
 }
 
 async function sheetText(data: ArrayBuffer): Promise<{ text: string; parts: number }> {
