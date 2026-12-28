@@ -131,7 +131,7 @@ function ValueRow({ v }: { v: ExtractedValue }) {
         </p>
       )}
       <p className="mt-1 break-words text-xs text-muted-foreground" dir="auto">
-        {v.location && <span className="font-medium">{v.location} · </span>“{v.quote}”
+        {v.location && <span className="font-medium">{v.location} · </span>}“{v.quote}”
       </p>
       {!v.verified && <p className="mt-1 text-xs text-warning">{t("an.unverified")}</p>}
     </li>
