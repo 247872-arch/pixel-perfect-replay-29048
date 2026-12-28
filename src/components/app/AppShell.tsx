@@ -8,6 +8,7 @@ const NAV = [
   { to: "/", key: "nav.dashboard" },
   { to: "/calculator", key: "nav.calculator" },
   { to: "/results", key: "nav.results" },
+  { to: "/analyzer", key: "nav.analyzer" },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -26,7 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={item.to}
                 to={item.to}
                 activeOptions={{ exact: true }}
-                className="flex-1 rounded-md px-3 py-1.5 text-center text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:flex-none"
+                className="flex-1 rounded-md px-1.5 py-1.5 text-center text-[13px] sm:px-3 sm:text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:flex-none"
                 activeProps={{ className: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground" }}
               >
                 {t(item.key)}

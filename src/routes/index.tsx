@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Calculator, FileText } from "lucide-react";
+import { ArrowRight, Calculator, FileText, ScanSearch } from "lucide-react";
 
 import { CrossSection } from "@/components/design/CrossSection";
 import { useDesign } from "@/lib/design-store";
@@ -47,6 +47,7 @@ function Dashboard() {
   const cards = [
     { to: "/calculator", icon: Calculator, title: t("nav.calculator"), body: t("home.calcBody") },
     { to: "/results", icon: FileText, title: t("nav.results"), body: t("home.resultsBody") },
+    { to: "/analyzer", icon: ScanSearch, title: t("home.analyzerTitle"), body: t("home.analyzerBody") },
   ] as const;
 
   return (
@@ -56,7 +57,7 @@ function Dashboard() {
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground md:text-base">{t("home.subtitle")}</p>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => (
           <Link
             key={c.to}
